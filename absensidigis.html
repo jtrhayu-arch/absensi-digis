@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi Digital Siswa Pro - AI Enhanced</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+
+    <nav class="sticky top-0 z-50 bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-lg dark:from-slate-800 dark:to-slate-800">
+        <div class="container mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-2 font-extrabold text-xl tracking-tight">
+                <i class="fas fa-shield-halved text-yellow-300 animate-pulse"></i>
+                <span>Absen<span class="text-yellow-300">Smart_</span></span>
+            </div>
+            <div class="hidden md:flex space-x-6 font-semibold text-sm text-indigo-100">
+                <a href="#home" class="hover:text-white transition">Beranda</a>
+                <a href="#absensi" class="hover:text-white transition">Form Absen</a>
+                <a href="#data" class="hover:text-white transition">Data Panel</a>
+                <a href="#statistik" class="hover:text-white transition">Statistik Analitik</a>
+                <a href="#tentang" class="hover:text-white transition">Info Tim</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="darkModeToggle" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition focus:outline-none border border-white/10">
+                    <i class="fas fa-moon text-base" id="darkIcon"></i>
+                </button>
+                <span class="hidden lg:inline-block bg-amber-400 text-slate-950 text-xs px-3 py-1.5 rounded-xl font-black shadow-md border border-amber-300">MAPEL CODING & AI</span>
+            </div>
+        </div>
+    </nav>
+
+    <div id="toast" class="fixed top-24 right-5 transform translate-x-full transition-all duration-300 z-50 bg-indigo-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3 hidden border border-indigo-400/30">
+        <div class="p-2 bg-white/20 rounded-lg"><i class="fas fa-bell text-lg"></i></div>
+        <div>
+            <p class="font-bold id-toast-title">Absensi Berhasil!</p>
+            <p class="text-xs text-indigo-200 id-toast-desc">Data aman di memori lokal browser.</p>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 space-y-12">
+
+        <section id="home" class="scroll-mt-24 bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-xl md:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 border border-slate-100 dark:border-slate-700/60 relative overflow-hidden">
+            <div class="absolute -right-20 -top-20 w-60 h-60 bg-blue-500/10 rounded-full blur-3xl"></div>
+            <div class="space-y-5 max-w-2xl z-10">
+                <span class="bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400 font-bold tracking-wider uppercase text-xs px-3 py-1.5 rounded-lg border border-indigo-100 dark:border-indigo-900/30">Laporan Kehadiran Terintegrasi v2.1</span>
+                <h1 class="text-4xl md:text-5xl font-black tracking-tight leading-tight">Sistem Absensi <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-blue-500">Digital Siswa</span></h1>
+                <p class="text-slate-500 dark:text-slate-400 leading-relaxed text-base">Platform pencatatan presensi yang dikembangkan dengan logika pendeteksi waktu keterlambatan otomatis, fitur unggah berkas penugasan, sistem keamanan anti-titip absen berbasis tangkapan kamera, serta rekap data instan.</p>
+                <div class="pt-3 flex flex-wrap gap-3">
+                    <a href="#absensi" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">Buka Form Presensi</a>
+                    <a href="#data" class="bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 font-semibold px-6 py-3 rounded-xl transition text-sm">Lihat Log database</a>
+                </div>
+            </div>
+            <div class="flex flex-col items-center bg-slate-50 dark:bg-slate-700/40 p-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-600 z-10 w-full sm:w-auto">
+                <span class="text-xs font-bold text-slate-400 dark:text-slate-400 mb-3 tracking-widest"><i class="fas fa-qrcode mr-1"></i> QR GERBANG UTAMA</span>
+                <div id="qrcode" class="p-2.5 bg-white rounded-xl shadow-inner"></div>
+                <p class="text-[10px] text-slate-400 font-mono mt-2">Scan untuk absensi mandiri</p>
+            </div>
+        </section>
+
+        <section id="absensi" class="scroll-mt-24 grid lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100 dark:border-slate-700/60 space-y-6">
+                <div class="border-b border-slate-100 dark:border-slate-700 pb-4 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-extrabold flex items-center gap-2"><i class="fas fa-fingerprint text-indigo-600"></i> Validasi Identitas</h2>
+                        <p class="text-xs text-slate-400 mt-1">Sistem otomatis mendeteksi batas waktu keterlambatan pada pukul 07.15 WIB.</p>
+                    </div>
+                </div>
+                
+                <form id="absenForm" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-400 tracking-wider">NAMA LENGKAP SISWA</label>
+                            <input type="text" id="nama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-indigo-500 focus:outline-none transition text-sm" placeholder="Contoh: Andi Wijaya">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-400 tracking-wider">KOMPETENSI KEAHLIAN (KELAS)</label>
+                            <select id="kelas" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-indigo-500 focus:outline-none transition dark:bg-slate-800 text-sm">
+                                <option value="" class="dark:bg-slate-800">Pilih Kelas</option>
+                                </option>
+                        <option value="X AKL 1">X AKL 1</option>
+                        <option value="X AKL 2">X AKL 2</option>
+                        <option value="X RPL">X RPL</option>
+                        <option value="X MP">X MP</option>
+                        <option value="X BR 1">X BR 1</option>
+                        <option value="X BR 2">X BR 2</option>
+                        <option value"X DKV 1">X DKV 1</option>
+                        <option value"X DKV 2">X DKV 2</option>
+                        <option value"X ANM">X ANM</option>
+                        <option value="XI AKL 1">XI AKL 1</option>
+                        <option value="XI AKL 2">XI AKL 2</option>
+                        <option value="XI RPL">XI RPL</option>
+                        <option value="XI MP">XI MP</option>
+                        <option value="XI BR 1">XI BR 1</option>
+                        <option value="XI BR 2">XI BR 2</option>
+                        <option value"XI DKV 1">XI DKV 1</option>
+                        <option value"XI DKV 2">XI DKV 2</option>
+                        <option value"XI ANM">XI ANM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-400 tracking-wider">NOMOR URUT ABSEN</label>
+                            <input type="number" id="absenNum" required min="1" max="50" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-indigo-500 focus:outline-none transition text-sm" placeholder="Misal: 01">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-400 tracking-wider">TANGGAL (SISTEM)</label>
+                            <input type="text" id="tanggalOtomatis" disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed border border-transparent font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-400 tracking-wider">JAM MASUK (STAMP)</label>
+                            <input type="text" id="jamOtomatis" disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed border border-transparent font-mono text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-2 text-slate-400 tracking-wider">STATUS PRESENSI HARIAN</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <label class="flex items-center justify-center p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition input-status bg-emerald-50/30 dark:bg-emerald-950/10 border-emerald-500/40">
+                                <input type="radio" name="status" value="Hadir" checked class="mr-2 text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Hadir</span>
+                            </label>
+                            <label class="flex items-center justify-center p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition input-status">
+                                <input type="radio" name="status" value="Izin" class="mr-2 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs font-bold text-blue-600 dark:text-blue-400">Izin</span>
+                            </label>
+                            <label class="flex items-center justify-center p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition input-status">
+                                <input type="radio" name="status" value="Sakit" class="mr-2 text-amber-600 focus:ring-amber-500">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400">Sakit</span>
+                            </label>
+                            <label class="flex items-center justify-center p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition input-status">
+                                <input type="radio" name="status" value="Alfa" class="mr-2 text-rose-600 focus:ring-rose-500">
+                                <span class="text-xs font-bold text-rose-600 dark:text-rose-400">Alfa</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-3 pt-3">
+                        <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fas fa-circle-check"></i> Submit Kehadiran
+                        </button>
+                        <button type="reset" id="btnReset" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600 font-bold rounded-xl transition text-sm cursor-pointer">
+                            Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-xl border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between space-y-4">
+                <div>
+                    <h3 class="text-sm font-black flex items-center gap-2 uppercase tracking-wide"><i class="fas fa-camera text-indigo-600"></i> Kamera Otentikasi</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Fungsi pengawasan AI untuk menghindari manipulasi titipan kehadiran kelas.</p>
+                </div>
+                <div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-700/50 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-600 flex items-center justify-center shadow-inner">
+                    <video id="webcam" autoplay playsinline class="w-full h-full object-cover hidden scale-x-[-1]"></video>
+                    <canvas id="canvas" class="w-full h-full object-cover hidden"></canvas>
+                    <div id="webcamPlaceholder" class="text-center p-4">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 shadow-sm border border-indigo-100 dark:border-indigo-900/30">
+                            <i class="fas fa-user-shield text-2xl text-indigo-500"></i>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sistem Kamera Terkunci</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Aktifkan untuk verifikasi fisik wajah siswa</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="btnStartCamera" type="button" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <i class="fas fa-power-off text-indigo-500"></i> Aktifkan
+                    </button>
+                    <button id="btnCapture" disabled type="button" class="flex-1 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/10 cursor-pointer">
+                        <i class="fas fa-bolt"></i> Ambil Snapshot
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="data" class="scroll-mt-24 bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-xl border border-slate-100 dark:border-slate-700/60 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-4">
+                <div>
+                    <h2 class="text-xl font-extrabold flex items-center gap-2"><i class="fas fa-database text-indigo-600"></i> Repositori Kehadiran Berbasis Sinkronisasi Browser</h2>
+                    <p class="text-xs text-slate-400 mt-1">Data bertahan aman di dalam memori berkat teknologi *Web Local Storage*.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-amber-50 dark:bg-amber-950/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-900/40 flex items-center gap-2 text-xs">
+                        <i class="fas fa-medal text-amber-500 text-sm"></i>
+                        <div><span class="font-bold text-amber-800 dark:text-amber-400">Peringkat #1 Kerajinan:</span> <span id="topStudent" class="font-mono">Andi W (100%)</span></div>
+                    </div>
+                    <button id="btnExport" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow-md flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-file-excel"></i> Ekspor CSV/Excel
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="relative">
+                    <i class="fas fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                    <input type="text" id="searchNama" class="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" placeholder="Cari entitas nama siswa...">
+                </div>
+                <div>
+                    <select id="filterKelas" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-indigo-500 focus:outline-none transition dark:bg-slate-800">
+                        <option value="">Semua Grup Kelas</option>
+                        <option value="X AKL 1">X AKL 1</option>
+                        <option value="X AKL 2">X AKL 2</option>
+                        <option value="X RPL">X RPL</option>
+                        <option value="X MP">X MP</option>
+                        <option value="X BR 1">X BR 1</option>
+                        <option value="X BR 2">X BR 2</option>
+                        <option value"X DKV 1">X DKV 1</option>
+                        <option value"X DKV 2">X DKV 2</option>
+                        <option value"X ANM">X ANM</option>
+                        <option value="XI AKL 1">XI AKL 1</option>
+                        <option value="XI AKL 2">XI AKL 2</option>
+                        <option value="XI RPL">XI RPL</option>
+                        <option value="XI MP">XI MP</option>
+                        <option value="XI BR 1">XI BR 1</option>
+                        <option value="XI BR 2">XI BR 2</option>
+                        <option value"XI DKV 1">XI DKV 1</option>
+                        <option value"XI DKV 2">XI DKV 2</option>
+                        <option value"XI ANM">XI ANM</option>
+                    </select>
+                </div>
+                <div>
+                    <input type="date" id="filterTanggal" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-indigo-500 focus:outline-none transition dark:bg-slate-800">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-700/80">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-slate-700/40 text-slate-400 font-bold border-b border-slate-100 dark:border-slate-700 uppercase tracking-wider">
+                            <th class="p-3.5 pl-5">No</th>
+                            <th class="p-3.5">Identitas Visual</th>
+                            <th class="p-3.5">Nama Siswa</th>
+                            <th class="p-3.5">Kelas</th>
+                            <th class="p-3.5">Tanggal input</th>
+                            <th class="p-3.5">Waktu Stamp</th>
+                            <th class="p-3.5 pr-5 text-right">Status Akhir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60 font-medium">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <section id="statistik" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-slate-100 dark:border-slate-700 pb-3">
+                <h2 class="text-xl font-extrabold flex items-center gap-2"><i class="fas fa-chart-line text-indigo-600"></i> Visualisasi Statistik Komparatif</h2>
+                <p class="text-xs text-slate-400 mt-1">Laporan analitik dari total hitungan kehadiran yang terekam.</p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 flex items-center space-x-4 shadow-md">
+                    <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl"><i class="fas fa-user-check text-lg"></i></div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Hadir Tepat</p>
+                        <p id="countHadir" class="text-2xl font-black">0</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 flex items-center space-x-4 shadow-md">
+                    <div class="p-3.5 bg-amber-50 dark:bg-amber-950
